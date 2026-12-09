@@ -310,6 +310,8 @@ jobs:
                   -DCMAKE_BUILD_TYPE=Release \
                   -DRIPPLE_TEST_SUITE_TEST_JOBS=16 \
                   -DRIPPLE_TEST_SUITE_TEST_REPEAT=1 \
+                  -DHEXAGON_ARCH_VERSION="$arch_version" \
+                  -DHEXAGON_SDK_ROOT="$HEXAGON_SDK_ROOT" \
                   -DCMAKE_CXX_COMPILER="${{ github.workspace }}/install/bin/clang++" \
                   -DCMAKE_CXX_FLAGS="-m$arch_version -mhvx -mhvx-length=128B $fp_flags -resource-dir=\"$runtime_dir\" -std=c++11 -stdlib=libstdc++" \
                   -DCMAKE_SYSROOT="$CI_HEXAGON_SYSROOT" \
@@ -325,5 +327,36 @@ jobs:
               echo "::endgroup::"
               printf '| %s | %s | %s |\n' "$arch_version" "$fp_mode" "$status" >> "$GITHUB_STEP_SUMMARY"
             done
+            # --- Run the tests in MT mode 
+                          fp_flags=""
+              build_dir="build-ripple-test-suite-$arch_version"
+              if [ "$fp_mode" = ieee ]; then
+                fp_flags=-mhvx-ieee-fp
+                build_dir="$build_dir-ieee"
+              fi
+              echo "::group::Ripple Test Suite ($arch_version, multi-threaded)"
+              if rm -rf "$build_dir" && \
+                 cmake -G Ninja -S ripple-test-suite -B "$build_dir" \
+                  -DCMAKE_SYSTEM_NAME=HexagonMultiThread \
+                  -DCMAKE_BUILD_TYPE=Release \
+                  -DRIPPLE_TEST_SUITE_TEST_JOBS=16 \
+                  -DRIPPLE_TEST_SUITE_TEST_REPEAT=1 \
+                  -DHEXAGON_ARCH_VERSION="$arch_version" \
+                  -DHEXAGON_SDK_ROOT="$HEXAGON_SDK_ROOT" \
+                  -DCMAKE_CXX_COMPILER="${{ github.workspace }}/install/bin/clang++" \
+                  -DCMAKE_CXX_FLAGS="-m$arch_version -mhvx -mhvx-length=128B $fp_flags -resource-dir=\"$runtime_dir\" -std=c++11 -stdlib=libstdc++" \
+                  -DCMAKE_SYSROOT="$CI_HEXAGON_SYSROOT" \
+                  -DCMAKE_CROSSCOMPILING_EMULATOR="$emulator" && \
+                 cmake --build "$build_dir" && \
+                 cmake --build "$build_dir" --target check -- -k 0; then
+                status=PASS
+              else
+                echo "::error title=Hexagon $arch_version multi-threaded::Test-suite configure, build, or check failed"
+                status=FAIL
+                result=1
+              fi
+              echo "::endgroup::"
+              printf '| %s | %s | %s |\n' "$arch_version" "$fp_mode" "$status" >> "$GITHUB_STEP_SUMMARY"
+
           done
           exit "$result"

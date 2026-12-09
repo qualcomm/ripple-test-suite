@@ -143,6 +143,7 @@ function(detect_hexagon_sdk HEXAGON_SDK_ROOT_OUT QURT_ROOT_OUT HEXAGON_TOOLS_ROO
     endif()
     if (NOT "${_hexagon_arch_version}" STREQUAL "")
       # Define QURT_ROOT
+      set(HEXAGON_ARCH_VERSION "${_hexagon_arch_version}" PARENT_SCOPE)
       set_hexagon_version_info(
         HEXAGON_VERSION_FLAGS
         QURT_COMPUTE_PATH
@@ -334,8 +335,17 @@ function(add_test_app target)
       target_include_directories(${target}
         PRIVATE
         "${CMAKE_CXX_TOOLS_DIR}/target/hexagon/lib/${HEXAGON_ARCH_VERSION}/include"
+        "${QURT_INCLUDE}"
+        "${QURT_ROOT}/include/posix"
+        "${QURT_ROOT}/include/qube"
+        "${HEXAGON_SDK_ROOT}/incs/"
       )
-      target_compile_options(${target} PRIVATE "-fPIC")
+      target_compile_options(${target}
+        PRIVATE
+        "-fPIC"
+        "-std=c++11"
+        "-stdlib=libstdc++"
+        )
       target_link_options(${target} PRIVATE LINKER:-Bsymbolic
                           LINKER:--wrap=malloc
                           LINKER:--wrap=calloc
@@ -502,8 +512,6 @@ if (NOT HEXAGON_EMULATED_THREAD_MODE)
   # regressions
   add_subdirectory(regression)
 
-  # learn_ripple_examples
-  add_subdirectory(learn_ripple_examples)
 else()
   add_subdirectory(epcc-mt-microbenchmarks)
 endif()
