@@ -126,7 +126,7 @@ endfunction()
 # Finds Hexagon SDK's and QuRT's root paths:
 # Defines HEXAGON_SDK_ROOT_OUT, QURT_ROOT_OUT and HEXAGON_TOOLS_ROOT_OUT
 # at the parent level
-function(detect_hexagon_sdk HEXAGON_SDK_ROOT_OUT QURT_ROOT_OUT HEXAGON_TOOLS_ROOT_OUT)
+function(detect_hexagon_sdk HEXAGON_SDK_ROOT_OUT QURT_ROOT_OUT)
   if (NOT "${HEXAGON_SDK_ROOT}" STREQUAL "")
     set (_hexagon_sdk_root "${HEXAGON_SDK_ROOT}")
   else()
@@ -176,8 +176,7 @@ function(detect_hexagon_sdk HEXAGON_SDK_ROOT_OUT QURT_ROOT_OUT HEXAGON_TOOLS_ROO
             endif()
         endif()
       else()
-        set(${HEXAGON_TOOLS_ROOT} "${HEXAGON_TOOLS_ROOT}" PARENT_SCOPE)
-        message(STATUS "Hexagon tools: ${HEXAGON_TOOLS_ROOT}")
+        message(STATUS "Hexagon tools root [-DHEXAGON_TOOLS_ROOT]: ${HEXAGON_TOOLS_ROOT}")
       endif()
       if (NOT "${_hexagon_tools_root_parent}" STREQUAL "")
         set (${HEXAGON_TOOLS_ROOT} "${_hexagon_tools_root_parent}/Tools" PARENT_SCOPE)
@@ -250,7 +249,7 @@ function(create_sim_files
 endfunction()
 
 if ("${BUILD_TARGET}" STREQUAL "Hexagon")
-  detect_hexagon_sdk(HEXAGON_SDK_ROOT QURT_ROOT HEXAGON_TOOLS_ROOT)
+  detect_hexagon_sdk(HEXAGON_SDK_ROOT QURT_ROOT)
   set(QURT_INCLUDE "${QURT_ROOT}/include/qurt")
   set(QURT_LIB "${QURT_ROOT}/lib/pic")
   create_sim_files(OSAM_PATH Q6SS_PATH)
@@ -316,7 +315,7 @@ function(add_test_app target)
 
   # Set some target-specific options automatically.
   if("${BUILD_TARGET}" STREQUAL "Hexagon")
-      detect_hexagon_sdk(HEXAGON_SDK_ROOT QURT_ROOT HEXAGON_TOOLS_ROOT)
+      detect_hexagon_sdk(HEXAGON_SDK_ROOT QURT_ROOT)
 
     if("${CMAKE_SYSTEM_NAME}" STREQUAL "HexagonStandalone")
       MESSAGE(STATUS "Configure \'${target}\' for Hexagon standalone environment")

@@ -213,7 +213,7 @@ jobs:
             echo "ERROR: setup_sdk_env.source did not set DEFAULT_HEXAGON_TOOLS_ROOT" >&2; exit 1
           fi
           echo "HEXAGON_SDK_ROOT=$HEXAGON_SDK_ROOT" >> "$GITHUB_ENV"
-          echo "HEXAGON_TOOLS_ROOT=${DEFAULT_HEXAGON_TOOLS_ROOT}/Tools" >> "$GITHUB_ENV"
+          echo "HEXAGON_TOOLS_ROOT=${DEFAULT_HEXAGON_TOOLS_ROOT}" >> "$GITHUB_ENV"
           echo "CI_HEXAGON_SYSROOT=${DEFAULT_HEXAGON_TOOLS_ROOT}/Tools/target/hexagon" >> "$GITHUB_ENV"
 
       - name: Validate Hexagon SDK environment
@@ -227,8 +227,8 @@ jobs:
           if [ -z "${HEXAGON_TOOLS_ROOT:-}" ]; then
             echo "ERROR: HEXAGON_TOOLS_ROOT is not set" >&2; exit 1
           fi
-          if [ ! -x "$HEXAGON_TOOLS_ROOT/bin/hexagon-sim" ]; then
-            echo "ERROR: Hexagon simulator not found: $HEXAGON_TOOLS_ROOT/bin/hexagon-sim" >&2; exit 1
+          if [ ! -x "$HEXAGON_TOOLS_ROOT/Tools/bin/hexagon-sim" ]; then
+            echo "ERROR: Hexagon simulator not found: $HEXAGON_TOOLS_ROOT/Tools/bin/hexagon-sim" >&2; exit 1
           fi
 
       - name: Install Ripple Compiler
