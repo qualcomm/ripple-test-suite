@@ -346,7 +346,8 @@ jobs:
                   -DCMAKE_CXX_COMPILER="${{ github.workspace }}/install/bin/clang++" \
                   -DCMAKE_CXX_FLAGS="-m$arch_version -mhvx -mhvx-length=128B $fp_flags -resource-dir=\"$runtime_dir\" -std=c++11 -stdlib=libstdc++" \
                   -DCMAKE_SYSROOT="$CI_HEXAGON_SYSROOT" \
-                  -DCMAKE_CROSSCOMPILING_EMULATOR="$emulator" && \
+                  -DCMAKE_CROSSCOMPILING_EMULATOR="$emulator" \
+                  -DRIPPLE_MT_RUNTIME=qurt && \
                  cmake --build "$build_dir" && \
                  cmake --build "$build_dir" --target check -- -k 0; then
                 status=PASS
