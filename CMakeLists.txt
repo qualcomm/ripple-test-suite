@@ -124,7 +124,7 @@ function(set_hexagon_version_info HEXAGON_FLAGS_OUT QURT_COMPUTE_PATH_OUT)
 endfunction()
 
 # Finds Hexagon SDK's and QuRT's root paths:
-# Defines HEXAGON_SDK_ROOT_OUT, QURT_ROOT_OUT and HEXAGON_TOOLS_ROOT_OUT
+# Defines HEXAGON_SDK_ROOT_OUT, QURT_ROOT_OUT and HEXAGON_TOOLS_DIR
 # at the parent level
 function(detect_hexagon_sdk HEXAGON_SDK_ROOT_OUT QURT_ROOT_OUT)
   if (NOT "${HEXAGON_SDK_ROOT}" STREQUAL "")
@@ -142,13 +142,15 @@ function(detect_hexagon_sdk HEXAGON_SDK_ROOT_OUT QURT_ROOT_OUT)
       set(_hexagon_arch_version "$ENV{HEXAGON_ARCH_VERSION}")
     endif()
     if (NOT "${_hexagon_arch_version}" STREQUAL "")
-      # Define QURT_ROOT
+
+      set(HEXAGON_ARCH_VERSION "${_hexagon_arch_version}")
       set(HEXAGON_ARCH_VERSION "${_hexagon_arch_version}" PARENT_SCOPE)
       set_hexagon_version_info(
         HEXAGON_VERSION_FLAGS
         QURT_COMPUTE_PATH
-      )
+        )
 
+      # Define QURT_ROOT
       set (_qurt_candidate_root "${_hexagon_sdk_root}/rtos/qurt/${QURT_COMPUTE_PATH}")
       if(EXISTS "${_qurt_candidate_root}" AND IS_DIRECTORY "${_qurt_candidate_root}")
         message (STATUS "Found QuRT root folder: ${_qurt_candidate_root}")
@@ -170,16 +172,20 @@ function(detect_hexagon_sdk HEXAGON_SDK_ROOT_OUT QURT_ROOT_OUT)
             file (GLOB HEXAGON_TOOLS_ROOT_GLOB
               "${_hexagon_sdk_root}/tools/HEXAGON_Tools/*"
             )
-            list (GET HEXAGON_TOOLS_ROOT_GLOB -1 _hexagon_tools_root_parent)
+            if (HEXAGON_TOOLS_ROOT_GLOB)
+              list (GET HEXAGON_TOOLS_ROOT_GLOB -1 _hexagon_tools_root_parent)
+            endif()
             if (NOT "${_hexagon_tools_root_parent}" STREQUAL "")
               message("HEX TOOLS ROOT PARENT: ${_hexagon_tools_root_parent}")
             endif()
         endif()
       else()
         message(STATUS "Hexagon tools root [-DHEXAGON_TOOLS_ROOT]: ${HEXAGON_TOOLS_ROOT}")
+        set (HEXAGON_TOOLS_DIR "${HEXAGON_TOOLS_ROOT}/Tools" PARENT_SCOPE)
       endif()
       if (NOT "${_hexagon_tools_root_parent}" STREQUAL "")
-        set (HEXAGON_TOOLS_ROOT "${_hexagon_tools_root_parent}/Tools" PARENT_SCOPE)
+        set (HEXAGON_TOOLS_ROOT  "${_hexagon_tools_root_parent}")
+        set (HEXAGON_TOOLS_DIR "${_hexagon_tools_root_parent}/Tools" PARENT_SCOPE)
         message(STATUS "Hexagon tools: ${_hexagon_tools_root_parent}/Tools")
       endif()
 
@@ -232,7 +238,7 @@ function(create_sim_files
     message(WARNING "qurt_model.so not found at ${_qurt_model_path} - simulation may fail")
   endif()
 
-  set (_qurt_iss_path "${HEXAGON_TOOLS_ROOT}/lib/iss")
+  set (_qurt_iss_path "${HEXAGON_TOOLS_DIR}/lib/iss")
   if (EXISTS "${_qurt_iss_path}" AND IS_DIRECTORY "${_qurt_iss_path}")
     message (STATUS "iss path: ${_qurt_iss_path}")
   else()
