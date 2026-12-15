@@ -58,10 +58,8 @@ void ripple_vecmat_i8_i8_i8p_ssve_sdot(const int8_t *a, const int8_t *b,
                                        int32_t zero_point) {
     const size_t block_dim = BLOCK_DIM;
     const size_t diff = sizeof(int32_t) / sizeof(int8_t);
-    ripple_block_t B = (ripple_block_t)__builtin_ripple_set_shape(
-        VEC, block_dim, 1, 1, 1, 1, 1, 1, 1, 1, 1);
-    ripple_block_t B_int8 = (ripple_block_t)__builtin_ripple_set_shape(
-        VEC, block_dim * diff, 1, 1, 1, 1, 1, 1, 1, 1, 1);
+    ripple_block_t B = ripple_set_block_shape(VEC, block_dim);
+    ripple_block_t B_int8 = ripple_set_block_shape(VEC, block_dim * diff);
     auto* a_i32 = reinterpret_cast<const int32_t *>(a);
     const int8_t* tile = b;
     const size_t k_groups = (k + K_GROUP - 1) / K_GROUP;
@@ -79,8 +77,8 @@ void ripple_vecmat_i8_i8_i8p_ssve_sdot(const int8_t *a, const int8_t *b,
         // load bias
         int32_t tmp = bias_ptr[ti];
         for (size_t g = 0; g < k_groups; ++g) {
-            int8_t weights = __builtin_ripple_reinterp_i8(
-                B_int8, weight_ptr[g * block_dim + ti]);
+            int8_t weights = ripple_reinterp_i8(
+                    B_int8, weight_ptr[g * block_dim + ti]);
             tmp = sdot_i8(tmp, a_i32[g], weights);
         }
         float32_t scale = scale_ptr[ti];
@@ -104,8 +102,8 @@ void ripple_vecmat_i8_i8_i8p_ssve_sdot(const int8_t *a, const int8_t *b,
         // load bias
         int32_t tmp = bias_ptr[ti];
         for (size_t g = 0; g < k_groups; ++g) {
-            int8_t weights = __builtin_ripple_reinterp_i8(
-                B_int8, weight_ptr[g * block_dim + ti]);
+            int8_t weights = ripple_reinterp_i8(
+                    B_int8, weight_ptr[g * block_dim + ti]);
             tmp = sdot_i8(tmp, a_i32[g], weights);
         }
         float32_t scale = scale_ptr[ti];
