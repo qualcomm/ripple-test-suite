@@ -179,7 +179,7 @@ function(detect_hexagon_sdk HEXAGON_SDK_ROOT_OUT QURT_ROOT_OUT)
         message(STATUS "Hexagon tools root [-DHEXAGON_TOOLS_ROOT]: ${HEXAGON_TOOLS_ROOT}")
       endif()
       if (NOT "${_hexagon_tools_root_parent}" STREQUAL "")
-        set (${HEXAGON_TOOLS_ROOT} "${_hexagon_tools_root_parent}/Tools" PARENT_SCOPE)
+        set (HEXAGON_TOOLS_ROOT "${_hexagon_tools_root_parent}/Tools" PARENT_SCOPE)
         message(STATUS "Hexagon tools: ${_hexagon_tools_root_parent}/Tools")
       endif()
 
