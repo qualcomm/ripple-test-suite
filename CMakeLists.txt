@@ -299,7 +299,7 @@ function(add_test_app target)
   # Normally, build each app as an executable, except on QuRT it is shared library.
   if("${BUILD_TARGET}" STREQUAL "Hexagon")
     if("${CMAKE_SYSTEM_NAME}" STREQUAL "HexagonMultiThread")
-      add_library("${target}_${RIPPLE_MT_RUNTIME}" SHARED ${FILES})
+      add_library("${target}" SHARED ${FILES})
     elseif("${CMAKE_SYSTEM_NAME}" STREQUAL "HexagonStandalone")
       add_executable(${target} ${FILES})
     else()
@@ -517,8 +517,6 @@ if (NOT HEXAGON_EMULATED_THREAD_MODE)
   # regressions
   add_subdirectory(regression)
 
-else()
-  add_subdirectory(epcc-mt-microbenchmarks)
 endif()
 
 if (SUPPORTS_HEXAGON_THREAD)

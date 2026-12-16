@@ -329,11 +329,7 @@ jobs:
             done
             # --- Run the tests in MT mode 
                           fp_flags=""
-              build_dir="build-ripple-test-suite-$arch_version"
-              if [ "$fp_mode" = ieee ]; then
-                fp_flags=-mhvx-ieee-fp
-                build_dir="$build_dir-ieee"
-              fi
+              build_dir="build-ripple-test-suite-$arch_version-mt"
               echo "::group::Ripple Test Suite ($arch_version, multi-threaded)"
               if rm -rf "$build_dir" && \
                  cmake -G Ninja -S ripple-test-suite -B "$build_dir" \
