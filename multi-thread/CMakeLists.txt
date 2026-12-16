@@ -2,7 +2,7 @@ add_test_app(thd_unit
     ripple_thd_unit.cpp
     ripple_thd_bar2d.cpp
     ripple_thd_loops.cpp
-    ../../main.sample.cpp
+    ../main.sample.cpp
 )
 
 target_compile_options(thd_unit PRIVATE -fenable-ripple -Wno-vla-cxx-extension)
