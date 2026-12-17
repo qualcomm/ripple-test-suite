@@ -17,21 +17,6 @@
 #include "ripple-test-suite/ripple-thd-env.h"
 #include <ripple.h>
 
-// This object is shared across multi-thread tests
-qthd_runtime_t *underlying_rt;
-
-void init_extra() {
-  underlying_rt = qthd_runtime_init(N_THD);
-  ripple_thd_init(RIPPLE_THD, (void *)underlying_rt, /*n_blocks*/ 1,
-                  RIPPLE_THD_DFT,
-                  /*max_dims*/ 3);
-}
-
-void exit_extra() {
-  ripple_thd_exit(underlying_rt);
-  qthd_runtime_exit(underlying_rt);
-}
-
 // ___________________________ Iteration servers testing _______________________
 
 #ifdef __hexagon__
@@ -1099,7 +1084,7 @@ public:
   RippleAnnot2DMSimdTest(TestFramework &F) : RippleThdTest(F) {}
 
   void prepare(unsigned) override {
-    assert(underlying_rt != null);
+    assert(underlying_rt != nullptr);
     iter_2d_args_t *args = (iter_2d_args_t *)this->_args;
     prepare_static_dyn_2d(args, underlying_rt, N_COLS, LB, STEP, CHUNK_SIZE,
                           LB1, STEP1, CHUNK_SIZE1);
@@ -1193,7 +1178,7 @@ public:
   RippleAnnot2DDSSimdTest(TestFramework &F) : RippleThdTest(F) {}
 
   void prepare(unsigned) override {
-    assert(underlying_rt != null);
+    assert(underlying_rt != nullptr);
     iter_2d_args_t *args = (iter_2d_args_t *)this->_args;
     prepare_static_dyn_2d(args, underlying_rt, N_COLS, LB, STEP, CHUNK_SIZE,
                           LB1, STEP1, CHUNK_SIZE1);

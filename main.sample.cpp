@@ -278,8 +278,11 @@ int main(int argc, char *argv[]) {
 #if defined(__aarch64__) && defined(__linux__)
   setStreamingVectorLength();
 #endif
+  init_extra();
   ripple_test_suite::TestSuite &Suite =
       ripple_test_suite::TestSuite::GetInstance();
   Suite.init(argc, argv);
-  return Suite.run();
+  int ret = Suite.run();
+  exit_extra();
+  return ret;
 }
