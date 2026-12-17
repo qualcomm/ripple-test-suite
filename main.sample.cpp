@@ -274,6 +274,9 @@ int TestSuite::run() {
 
 } // namespace ripple_test_suite
 
+__attribute__((weak)) void init_extra();
+__attribute__((weak)) void exit_extra();
+
 int main(int argc, char *argv[]) {
 #if defined(__aarch64__) && defined(__linux__)
   setStreamingVectorLength();

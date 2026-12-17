@@ -2,6 +2,7 @@ add_test_app(thd_unit
     ripple_thd_unit.cpp
     ripple_thd_bar2d.cpp
     ripple_thd_loops.cpp
+    qurt_thd_rt.cpp
     ../main.sample.cpp
 )
 
